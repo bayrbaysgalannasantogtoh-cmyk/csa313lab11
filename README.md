@@ -20,6 +20,35 @@ Lab 11 — Mutation Testing (PIT)
 
 3. Хэрэв аль нэг мутант нь бодит логикийн хувьд ялгаагүй нөхцөл үүсгэж байвал эквивалент мутант гэж үзнэ. Ийм тохиолдолд ямар ч шинэ тест нэмсэн ч унахгүй тул нэмэлт тест бичихгүйгээр шалтгааныг нь тэмдэглэж үлдээнэ.
 
-Дараагийн алхам
 
-Хэсэг B дээр эдгээр амьд үлдсэн мутантуудыг устгахын тулд заагийн утгууд болон дутуу байгаа тохиолдлуудыг нэмж тест бичээд PIT тайланг дахин шалгана.
+Хэсэг B1 — Assertion-уудыг яг утгын `assertEquals` болгосон үр дүн
+
+`ScholarshipCalculatorTest.java` доторх `assertNotNull` болон муж шалгасан сул assertion-уудыг яг утгын `assertEquals` болгон шинэчилж, `results/pit-B1.txt` тайланг хадгаллаа.
+
+Ерөнхий статистик (`results/pit-B1.txt`)
+
+Line Coverage: 25/25 (100%)
+Generated Mutations: 63
+Killed Mutations: 30 (48%)
+Survived Mutations: 33
+No Coverage: 0
+Test Strength: 48%
+Ran Tests: 95 (1.51 tests per mutation)[cite: 11]
+
+Мутатор тус бүрийн задаргаа
+
+| Мутатор | Үүссэн | Устгагдсан (`KILLED`) | Амьд (`SURVIVED`) | Устгалтын хувь |
+| --- | --- | --- | --- | --- |
+| `EmptyObjectReturnValsMutator` | 5 | 5 | 0 | 100% |
+| `RemoveConditionalMutator_EQUAL_ELSE` | 3 | 2 | 1 | 67% |
+| `RemoveConditionalMutator_EQUAL_IF` | 3 | 2 | 1 | 67% |
+| `RemoveConditionalMutator_ORDER_ELSE` | 14 | 9 | 5 | 64% |
+| `MathMutator` | 5 | 3 | 2 | 60% |
+| `RemoveConditionalMutator_ORDER_IF` | 14 | 8 | 6 | 57% |
+| `ConditionalsBoundaryMutator` | 14 | 1 | 13 | 7% |
+| `PrimitiveReturnsMutator` | 4 | 0 | 4 | 0% |
+| `SwitchMutator` | 1 | 0 | 1 | 0% |[cite: 11]
+
+Дүгнэлт ба дараагийн алхам
+
+Assertion-уудыг нарийн утгаар шалгадаг болгосноор мөрийн бүрхэлт 100% байсан ч үлдсэн сул талууд ил тод харагдаж байна. Ялангуяа `ConditionalsBoundaryMutator` (13 амьд мутант) болон `PrimitiveReturnsMutator` (4 амьд мутант) дээр заагийн утгуудын (`boundary values`) болон буцах утгын нарийн шалгалтуудыг дараагийн алхмуудад нэмж устгана.

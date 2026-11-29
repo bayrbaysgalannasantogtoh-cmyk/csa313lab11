@@ -21,13 +21,13 @@ class ScholarshipCalculatorTest {
     // ---- letterGrade: бүх салааг дайрдаг, гэхдээ юу ч нарийн шалгадаггүй ----
 
     @Test
-    void letterGrade_returnsSomethingForAllRanges() {
-        assertNotNull(calc.letterGrade(95));
-        assertNotNull(calc.letterGrade(85));
-        assertNotNull(calc.letterGrade(75));
-        assertNotNull(calc.letterGrade(65));
-        assertNotNull(calc.letterGrade(30));
-    }
+void letterGrade_returnsExactGradeForRanges() {
+    assertEquals("A", calc.letterGrade(95));
+    assertEquals("B", calc.letterGrade(85));
+    assertEquals("C", calc.letterGrade(75));
+    assertEquals("D", calc.letterGrade(65));
+    assertEquals("F", calc.letterGrade(30));
+}
 
     @Test
     void letterGrade_invalidInputs_throw() {
