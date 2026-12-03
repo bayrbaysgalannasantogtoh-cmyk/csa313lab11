@@ -1,9 +1,10 @@
- Lab 11 — Mutation Testing (PIT)
+# Lab 11 — Mutation Testing (PIT)
 
-Оюутны нэр: [Н.Баярбаясгалан]
-Оюутны код: [B242270012]
+Оюутны нэр: Н.Баярбаясгалан
+Оюутны код: B242270012
 
-Орчны хувилбар 
+## Орчны хувилбар
+
 java -version
 openjdk 17.0.21.1 2026-11-17
 OpenJDK Runtime Environment (build 17.0.21.1+2-1-26.04.1-Ubuntu)
@@ -16,87 +17,109 @@ Java version: 17.0.21.1, vendor: Ubuntu, runtime: /usr/lib/jvm/java-17-openjdk-a
 Default locale: en, platform encoding: UTF-8
 OS name: "linux", version: "6.18.33.2-microsoft-standard-wsl2", arch: "amd64", family: "unix"
 
-## Хэсэг A — Амьд мутантуудын ангилал
+## Эхний хэмжилт (Starter)
 
-`mvn test-compile org.pitest:pitest-maven:mutationCoverage` ажиллуулсны дараа `target/pit-reports/index.html` тайлан болон `results/pit-start.txt` үр дүнг шинжилж, анхны сул assertion болон заагийн тест дутуугийн улмаас амьд (`SURVIVED`) үлдсэн мутантуудыг ангиллаа.
+JaCoCo (`results/jacoco-start.csv`): Line 25/25 (100%), Branch 38/41.
 
-Эхний хэмжилтийн үр дүн (`results/pit-start.txt`):
-- Line Coverage: 25/25 (100%)
-- Generated Mutations: 63
-- Killed Mutations: 17 (27%)
-- Survived Mutations: 46
-- No Coverage: 0
-- Test Strength: 27%
+![JaCoCo starter](screenshots/jacoco-start.png)
 
-Line Coverage 100% (25/25) байсан ч Mutation Coverage ердөө 27% (17/63) гарсны шалтгаан нь анхны тестүүд кодын бүх мөрийг ажиллуулж гүйцээсэн ч үр дүнг зөвхөн `assertNotNull` эсвэл өргөн муж (`assertTrue`) шалгаж байсантай холбоотой. Ийм сул шалгалт болон заагийн утгууд дутуугаас болж мутант код буруу дүн эсвэл заагийн зөрүүтэй утга буцаасан ч тестүүд амжилттай давж байв.
+PIT (`results/pit-start.txt`): Generated 63, Killed 17 (27%), Survived 46, No Coverage 0, Test Strength 27%, Ran 97 tests.
 
-Амьд үлдсэн мутантуудын нарийвчилсан ангилал (`pit-start.txt`)
+Line Coverage 100%, Branch 38/41 байсан ч Mutation Coverage ердөө 27% байна. Энэ нь тестүүд кодын мөр бүрийг ажиллуулсан боловч үр дүнг зөвхөн `assertNotNull`, `assertTrue(муж)` зэргээр сул шалгаж, заагийн утгыг шалгаагүйг харуулж байна. Хамралт нь "ажилласан эсэх"-ийг, mutation score нь "алдааг барьж чадах эсэх"-ийг хэмждэг.
 
-| Мутатор / Төрөл | Хамаарах мөр / Нөхцөл | Ангилал | Товч тайлбар ба үндэслэл |
-| --- | --- | --- | --- |
-| `ConditionalsBoundaryMutator` | `letterGrade` ба `scholarship` дахь `>=`, `>` харьцуулалтын заагууд (`>= 90, 80, 70, 60`, `gpa >= 3.8`, `credits >= 15`, `gpa >= 3.4`, `credits >= 12`, `gpa >= 3.0`) | Заагийн тест дутуу / Сул assertion | Яг босго утга болон түүнээс ялимгүй бага/их утгуудыг тестээр шалгаагүй тул заагийн тэмдэг өөрчлөгдөхөд тест унаагүй. |
-| `RemoveConditionalMutator_ORDER_IF` | `letterGrade` болон `scholarship` дүрмийн эрэмбэлэгдсэн `if` нөхцөлүүд | Заагийн тест дутуу / Бүрхэлт сул | Нөхцөлийн салааг алгасахад хариулах заагийн оролтууд тестэд ороогүй тул зарим мутант амьд үлдсэн. |
-| `RemoveConditionalMutator_ORDER_ELSE` | `letterGrade` болон `scholarship` дүрмийн `else` / дараагийн нөхцөлийн салаанууд | Сул assertion / Зааг дутуу | Салааны зөрүүг ялгаж барих нарийн хүлээгдэх утга (`assertEquals`) болон заагийн тохиолдол дутуу байсан. |
-| `RemoveConditionalMutator_EQUAL_IF` | Тэнцүүгийн нөхцөл шалгах `if` салаанууд | Заагийн тест дутуу | Яг тэнцүү заагийн цэг дээрх оролтыг шалгаагүй тул нөхцөл худал болсон ч тест давсан. |
-| `RemoveConditionalMutator_EQUAL_ELSE` | Тэнцүүгийн нөхцөлийн эсрэг / `else` салаанууд | Сул assertion | Тэнцүү болон тэнцүү биш үеийн ялгаатай гаралтыг нарийн шалгаагүй тул мутант устгагдаагүй. |
-| `MathMutator` | `gpa` тооцоолол дахь нийлбэр (`+` / `+=`) ба дундаж олох хуваалт (`/`) үйлдлүүд | Сул assertion (`assertTrue` муж) | Онооны нийлбэр ба дундаж нь `0..4` муж дотор байгааг л шалгасан тул арифметик тэмдэг солигдоход зөрүү илрээгүй. |
-| `PrimitiveReturnsMutator` | Примитив төрлийн (`int`, `double`, `boolean` гэх мэт) буцах утгыг өөрчлөх мутациуд | Сул assertion | Буцах утгын яг тоон/логик утгыг шалгаагүй тул өөр утга буцсан ч тест амжилттай гарсан. |
-| `SwitchMutator` | `switch` бүтцийн салаа / `case` сонголтын өөрчлөлт | Тест дутуу / Сул assertion | `switch` салаа бүрд харгалзах оролтыг яг утгаар нь тулгаж шалгаагүй тул мутант унаагүй. |
-| `EmptyObjectReturnValsMutator` | Хоосон/анхдагч объект буцаах мутациуд (`pit-start.txt` дээр 5/5 killed) | Тестээр устгагдсан | Анхнаасаа хоосон бус утга хүлээж байсан тестүүдээр эдгээр мутант устгагдсан. |
+## Хэсэг A — 46 амьд мутантын ангилал
 
-## Хэсэг B1 — Assertion-уудыг яг утгын `assertEquals` болгосон үр дүн
+Эх сурвалж: `results/pit-start.txt` дахь 46 SURVIVED мутант (мөр + мутатороор нэгтгэсэн, `scripts/mutant_table.py`-ээр PIT-ийн `mutations.xml`-ээс үүсгэсэн).
 
-`ScholarshipCalculatorTest.java` доторх сул шалгалтуудыг яг утгын `assertEquals` болгон шинэчилж, `results/pit-B1.txt` тайланг хадгалсан.
+Мутатороор: `RemoveConditionalMutator_ORDER_IF` 10, `ConditionalsBoundaryMutator` 13, `RemoveConditionalMutator_ORDER_ELSE` 9, `EmptyObjectReturnValsMutator` 5, `PrimitiveReturnsMutator` 4, `MathMutator` 2, `SwitchMutator` 1, `RemoveConditionalMutator_EQUAL_IF` 1, `RemoveConditionalMutator_EQUAL_ELSE` 1 (нийт 46).
 
-- Line Coverage: 25/25 (100%)
-- Generated Mutations: 63
-- Killed Mutations: 30 (48%)
-- Survived Mutations: 33
-- No Coverage: 0
-- Test Strength: 48%
-- Ran Tests: 95 (1.51 tests per mutation)
-
-## Хэсэг B2 — Зааг утгын болон бүх үсгэн дүн/нөхцөлийн тестүүдийн үр дүн (`results/pit-B2.txt`)
-
-Зааг утгууд (`0`, `59.99`, `60`, `69.99`, `70`, `79.99`, `80`, `89.99`, `90`, `100`, `3.8`, `3.79`, `15`, `14`, `3.4`, `3.39`, `12`, `11`, `3.0`, `2.99`), бүх үсгэн дүн/оноо болон хүчингүй оролтын тестүүдийг бүрэн нэмсний дараа `results/pit-B2.txt` тайланг гаргалаа.
-
-Ерөнхий статистик (`pit-B2.txt`):
-- Line Coverage: 25/25 (100%)
-- Generated Mutations: 63
-- Killed Mutations: 63 (100%)
-- Survived Mutations: 0
-- No Coverage: 0
-- Test Strength: 100%
-- Ran Tests: 86 (1.37 tests per mutation)
-
-Мутатор тус бүрийн задаргаа (`pit-B2.txt`)
-
-| Мутатор | Үүссэн | Устгагдсан (`KILLED`) | Амьд (`SURVIVED`) | Устгалтын хувь |
+| Мөр | Мутаци (PIT-ийн тайлбар) | Тоо | Ангилал ба үндэслэл | Арга хэмжээ |
 | --- | --- | --- | --- | --- |
-| `RemoveConditionalMutator_ORDER_ELSE` | 14 | 14 | 0 | 100% |
-| `PrimitiveReturnsMutator` | 4 | 4 | 0 | 100% |
-| `ConditionalsBoundaryMutator` | 14 | 14 | 0 | 100% |
-| `SwitchMutator` | 1 | 1 | 0 | 100% |
-| `RemoveConditionalMutator_EQUAL_ELSE` | 3 | 3 | 0 | 100% |
-| `RemoveConditionalMutator_ORDER_IF` | 14 | 14 | 0 | 100% |
-| `MathMutator` | 5 | 5 | 0 | 100% |
-| `EmptyObjectReturnValsMutator` | 5 | 5 | 0 | 100% |
-| `RemoveConditionalMutator_EQUAL_IF` | 3 | 3 | 0 | 100% |
+| 20 | `ConditionalsBoundaryMutator`: changed conditional boundary | 2 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 23 | `ConditionalsBoundaryMutator`: changed conditional boundary | 1 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 23 | `EmptyObjectReturnValsMutator`: replaced return value with "" for mn/edu/must/sqat/ScholarshipCalculator::letterGrade | 1 | Тест дутуу: String буцаах утга "" болоход зан төлөв өөрчлөгддөг боловч letterGrade-ийн яг үсгийг шалгаагүй. | B1: letterGrade-ийн яг "A"/"B"/"C"/"D"/"F" assertEquals. |
+| 23 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 1 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 23 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 1 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 24 | `ConditionalsBoundaryMutator`: changed conditional boundary | 1 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 24 | `EmptyObjectReturnValsMutator`: replaced return value with "" for mn/edu/must/sqat/ScholarshipCalculator::letterGrade | 1 | Тест дутуу: String буцаах утга "" болоход зан төлөв өөрчлөгддөг боловч letterGrade-ийн яг үсгийг шалгаагүй. | B1: letterGrade-ийн яг "A"/"B"/"C"/"D"/"F" assertEquals. |
+| 24 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 1 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 24 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 1 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 25 | `ConditionalsBoundaryMutator`: changed conditional boundary | 1 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 25 | `EmptyObjectReturnValsMutator`: replaced return value with "" for mn/edu/must/sqat/ScholarshipCalculator::letterGrade | 1 | Тест дутуу: String буцаах утга "" болоход зан төлөв өөрчлөгддөг боловч letterGrade-ийн яг үсгийг шалгаагүй. | B1: letterGrade-ийн яг "A"/"B"/"C"/"D"/"F" assertEquals. |
+| 25 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 1 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 25 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 1 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 26 | `ConditionalsBoundaryMutator`: changed conditional boundary | 1 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 26 | `EmptyObjectReturnValsMutator`: replaced return value with "" for mn/edu/must/sqat/ScholarshipCalculator::letterGrade | 1 | Тест дутуу: String буцаах утга "" болоход зан төлөв өөрчлөгддөг боловч letterGrade-ийн яг үсгийг шалгаагүй. | B1: letterGrade-ийн яг "A"/"B"/"C"/"D"/"F" assertEquals. |
+| 26 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 1 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 26 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 1 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 27 | `EmptyObjectReturnValsMutator`: replaced return value with "" for mn/edu/must/sqat/ScholarshipCalculator::letterGrade | 1 | Тест дутуу: String буцаах утга "" болоход зан төлөв өөрчлөгддөг боловч letterGrade-ийн яг үсгийг шалгаагүй. | B1: letterGrade-ийн яг "A"/"B"/"C"/"D"/"F" assertEquals. |
+| 36 | `SwitchMutator`: Changed switch default to be first case | 1 | Тест дутуу: switch-ийн case/default солигдоход голч өөрчлөгддөг боловч бүх үсгэн дүнгийн оноог шалгаагүй. | B2: A, B, C, D, F бүх үсгэн дүнтэй gpa тест нэмнэ. |
+| 38 | `MathMutator`: Replaced double addition with subtraction | 1 | Тест дутуу: арифметик үйлдэл (+ → -, / → *) солигдоход голчийн утга өөрчлөгддөг боловч мужийн (0..4) шалгалт үүнийг барьдаггүй. | B2: gpa-гийн яг утгыг assertEquals(…, delta)-аар, бүх үсгэн дүнгээр шалгана. |
+| 40 | `MathMutator`: Replaced double addition with subtraction | 1 | Тест дутуу: арифметик үйлдэл (+ → -, / → *) солигдоход голчийн утга өөрчлөгддөг боловч мужийн (0..4) шалгалт үүнийг барьдаггүй. | B2: gpa-гийн яг утгыг assertEquals(…, delta)-аар, бүх үсгэн дүнгээр шалгана. |
+| 44 | `PrimitiveReturnsMutator`: replaced double return with 0.0d for mn/edu/must/sqat/ScholarshipCalculator::gpa | 1 | Тест дутуу: буцах тоон утга 0 болоход зан төлөв өөрчлөгддөг боловч яг утгыг шалгаагүй. | B1/B2: gpa болон scholarship-ийн яг утгыг assertEquals-ээр шалгана. |
+| 48 | `ConditionalsBoundaryMutator`: changed conditional boundary | 2 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 48 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 1 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 51 | `RemoveConditionalMutator_EQUAL_ELSE`: removed conditional - replaced equality check with false | 1 | Тест дутуу: шалгалтыг үргэлж худал болгоход зан төлөв өөрчлөгддөг боловч assertThrows/яг утгын шалгалт дутуу. | B2: null, хоосон массив, hasViolation тестүүдийг яг утгаар шалгана. |
+| 51 | `RemoveConditionalMutator_EQUAL_IF`: removed conditional - replaced equality check with true | 1 | Тест дутуу: null/хоосон/зөрчлийн шалгалтыг үргэлж үнэн болгоход зан төлөв өөрчлөгддөг боловч тухайн оролтын тест дутуу. | B2: null, хоосон массив, hasViolation=true тест нэмнэ. |
+| 52 | `ConditionalsBoundaryMutator`: changed conditional boundary | 2 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 52 | `PrimitiveReturnsMutator`: replaced int return with 0 for mn/edu/must/sqat/ScholarshipCalculator::scholarship | 1 | Тест дутуу: буцах тоон утга 0 болоход зан төлөв өөрчлөгддөг боловч яг утгыг шалгаагүй. | B1/B2: gpa болон scholarship-ийн яг утгыг assertEquals-ээр шалгана. |
+| 52 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 2 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 52 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 2 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 53 | `ConditionalsBoundaryMutator`: changed conditional boundary | 2 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 53 | `PrimitiveReturnsMutator`: replaced int return with 0 for mn/edu/must/sqat/ScholarshipCalculator::scholarship | 1 | Тест дутуу: буцах тоон утга 0 болоход зан төлөв өөрчлөгддөг боловч яг утгыг шалгаагүй. | B1/B2: gpa болон scholarship-ийн яг утгыг assertEquals-ээр шалгана. |
+| 53 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 2 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 53 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 2 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 54 | `ConditionalsBoundaryMutator`: changed conditional boundary | 1 | Тест дутуу: заагийн тэмдэг (>= ↔ >, < ↔ <=) солигдоход яг зааг дээрх үр дүн өөрчлөгддөг боловч зааг утгыг шалгаагүй. | B2: заагийн утга болон түүнээс ялимгүй бага/их утгын тест нэмнэ. |
+| 54 | `PrimitiveReturnsMutator`: replaced int return with 0 for mn/edu/must/sqat/ScholarshipCalculator::scholarship | 1 | Тест дутуу: буцах тоон утга 0 болоход зан төлөв өөрчлөгддөг боловч яг утгыг шалгаагүй. | B1/B2: gpa болон scholarship-ийн яг утгыг assertEquals-ээр шалгана. |
+| 54 | `RemoveConditionalMutator_ORDER_ELSE`: removed conditional - replaced comparison check with false | 1 | Тест дутуу: нөхцөлийг үргэлж худал болгоход дараагийн салаа руу орж утга өөрчлөгддөг боловч assertion сул. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
+| 54 | `RemoveConditionalMutator_ORDER_IF`: removed conditional - replaced comparison check with true | 1 | Тест дутуу: нөхцөлийг үргэлж үнэн болгоход буцах утга өөрчлөгддөг боловч assertion сул/тухайн салаа шалгагдаагүй. | B1/B2: салаа бүрийн оролтыг яг утгын assertEquals-ээр шалгана. |
 
-## Хэсэг C — Гар мутацийн шалгалт, equivalent мутант ба эцсийн дүгнэлт
+Нийт амьд мутант: 46
 
-Гар мутацийн шалгалт:
-`ScholarshipCalculator.java` дээрх `gpa >= 3.8` нөхцөлийг түр `gpa > 3.8` болгон өөрчилж `mvn test 2>&1 | tee results/mvn-test-manual-mutant.txt` ажиллуулсан. Үүнд `ScholarshipCalculatorTest.scholarship_exactBoundaries` тест `expected: <100> but was: <70>` алдаагаар унаж (`Tests run: 8, Failures: 1, Errors: 0, Skipped: 0`, `BUILD FAILURE`), манай заагийн тест гар мутацийг амжилттай илрүүлэв. Дараа нь `git restore src/main`-ээр эх кодыг буцааж сэргээлээ.
+Equivalent гэж ангилсан мутант байхгүй: 46 бүгд бодит зан төлөвийг өөрчилдөг тул тест дутуу гэж үзсэн бөгөөд B2-д 63/63 устсан нь үүнийг батална.
 
-Өөрийн зохиосон Equivalent мутант:
-Жишээ мутант: оноо нэмэх илэрхийлэл дээр `score` утгыг `score + 0.0` болгон өөрчлөх (`total += (score + 0.0)`).
-Аливаа бодит тоон дээр `0.0`-ийг нэмэх нь математикийн хувьд тухайн тооны утгыг огт өөрчлөхгүй тул `score + 0.0` илэрхийлэл нь бүх боломжит оролтын хувьд анхны `score` хувьсагчтай яг ижил утга гаргана. Иймд програмын гадаад төлөв, буцах утга болон салааллын замд ямар ч ялгаа үүсэхгүй тул ямар ч нэгж тест энэ мутантыг унагаж чадахгүй.
+## Хэсэг B — Гурван хэмжилтийн явц
 
-Тайланд хавсаргасан зургууд:
-- `screenshots/pit-summary.png` — `target/pit-reports/index.html` ерөнхий хураангуй (Line Coverage 100%, Mutation Coverage 100% буюу 63/63 killed).
-- `screenshots/pit-details.png` — PIT мутаторын болон классын дэлгэрэнгүй тайлан.
-- `screenshots/manual-mutant-fail.png` — Гар мутацийн `mvn test` үр дүн (`scholarship_exactBoundaries` унаж `BUILD FAILURE` болсон).
-- `screenshots/git-restore-status.png` — `git restore src/main` болон `git status` шалгалтын зураг.
+| Хэмжилт | Файл | Line | Killed / Generated | Mutation Coverage | Ran tests |
+| --- | --- | --- | --- | --- | --- |
+| Эхлэл | `results/pit-start.txt` | 25/25 | 17 / 63 | 27% | 97 |
+| B1 | `results/pit-B1.txt` | 25/25 | 30 / 63 | 48% | 95 |
+| B2 | `results/pit-B2.txt` | 25/25 | 63 / 63 | 100% | 86 |
 
-Ерөнхий дүгнэлт:
-Мөрийн болон салааны хамралт (Line/Branch Coverage) нь кодын аль мөр, салаа тестээр гүйгдсэнийг л харуулдаг бол Mutation Coverage нь тестүүд кодын логикийн жижиг өөрчлөлт (алдаа)-ийг илрүүлж унагаж чадаж буй эсэхийг бодитоор хэмждэг. Эхний шатанд Line Coverage 100% (25/25) байсан ч сул assertion болон заагийн тест дутуугаас mutation score ердөө 27% (17/63), B1 үе шатанд 48% (30/63) байв. Нарийн утгын `assertEquals` болон зааг утгын тестүүдийг нэмснээр B2 үе шатанд нийт 63 мутантыг 100% устгаж, мөн гар мутацийг бодит тестээр унагаан баталгаажууллаа. Ялангуяа AI ашиглан хурдан хугацаанд тест бичүүлэх үед гаднаасаа бүх тест давж, өндөр line coverage харагдах ч логикийн зааг болон алдааг үл тоосон сул assertion үүсэх эрсдэлтэй байдаг. Иймд AI-аар бичүүлсэн тестийн чанарыг зөвхөн pass/fail эсвэл мөрийн бүрхэлтээр бус, харин mutation score-оор шалгаж баталгаажуулах нь бодит дефект илрүүлэх чадварыг бодитоор үнэлэхэд зайлшгүй шаардлагатай.
+Мутатор тус бүрийн устгагдсан тоо:
+
+| Мутатор | Үүссэн | Эхлэл | B1 | B2 |
+| --- | --- | --- | --- | --- |
+| `RemoveConditionalMutator_ORDER_ELSE` | 14 | 5 | 9 | 14 |
+| `RemoveConditionalMutator_ORDER_IF` | 14 | 4 | 8 | 14 |
+| `ConditionalsBoundaryMutator` | 14 | 1 | 1 | 14 |
+| `PrimitiveReturnsMutator` | 4 | 0 | 0 | 4 |
+| `MathMutator` | 5 | 3 | 3 | 5 |
+| `EmptyObjectReturnValsMutator` | 5 | 0 | 5 | 5 |
+| `RemoveConditionalMutator_EQUAL_IF` | 3 | 2 | 2 | 3 |
+| `RemoveConditionalMutator_EQUAL_ELSE` | 3 | 2 | 2 | 3 |
+| `SwitchMutator` | 1 | 0 | 0 | 1 |
+
+B1: зөвхөн `letterGrade`-ийн сул assertion-уудыг яг утгын `assertEquals` болгосон (`"A"`, `"B"`, …). Ингэснээр `EmptyObjectReturnValsMutator` 0 → 5 болсон. `gpa` болон `scholarship`-ийн assertion B1-д өөрчлөгдөөгүй тул `PrimitiveReturnsMutator` 0 хэвээр байсан.
+
+B2: заагийн утгууд (`0`, `59.99`, `60`, `69.99`, `70`, `79.99`, `80`, `89.99`, `90`, `100`, `3.8`/`3.79`, `15`/`14`, `3.4`/`3.39`, `12`/`11`, `3.0`/`2.99`), бүх үсгэн дүнтэй `gpa`, `scholarship`-ийн яг утга болон хүчингүй оролтын тестүүдийг нэмсэн.
+
+Эцсийн тайлан (JaCoCo Line 100%, Mutation Coverage 63/63):
+
+![PIT summary](screenshots/pit-summary.png)
+![PIT details](screenshots/pit-details.png)
+
+## Хэсэг C — Гар мутац ба equivalent мутант
+
+Гар мутац: `scholarship()` доторх `gpa >= 3.8`-г түр `gpa > 3.8` болгож `mvn test 2>&1 | tee results/mvn-test-manual-mutant.txt` ажиллуулсан.
+`ScholarshipCalculatorTest.scholarship_exactBoundaries` тест `expected: <100> but was: <70>` алдаагаар унав (`Tests run: 8, Failures: 1`, `BUILD FAILURE`). Дараа нь `git restore src/main`-ээр кодыг сэргээж, `src/main` Starter-тэй ижил (`results/git-restore-status.txt`) болохыг баталгаажуулсан.
+
+![Гар мутац унасан](screenshots/manual-mutant-fail.png)
+![git restore ба status](screenshots/git-restore-status.png)
+
+Өөрийн зохиосон equivalent мутант: `gpa()` доторх `default: break;`-ийг `default: total += 0;` болгох.
+`total`-д 0 нэмэх нь `total`-ийн утгыг огт өөрчлөхгүй, F дүнгийн (default салаа) голчид 0 орох анхны зан төлөвтэй ижил байна. Иймд буцах утга, алдаа, салаалалт ямар ч оролтод адил тул ямар ч нэгж тест энэ мутантыг унагаж чадахгүй.
+
+## Дүгнэлт
+
+Line/Branch Coverage нь тестээр кодын аль мөр, салаа ажилласныг харуулдаг бол Mutation Coverage нь тест кодын жижиг алдааг бодитоор барьж унаж чадаж буйг хэмждэг. Starter дээр Line Coverage 100% (25/25), Branch 38/41 байсан ч mutation score ердөө 27% (17/63) байв. B1-д `letterGrade`-ийн assertion-уудыг яг утгын болгоход 48% (30/63) болсон. B2-д зааг утга, бүх үсгэн дүн, яг утгын шалгалт нэмэхэд 100% (63/63) болж, гар мутац `scholarship_exactBoundaries`-д баригдсан. AI-аар тест бичүүлбэл бүх тест давж, мөрийн хамралт өндөр харагдах ч заагийн утга, буцах утгыг сул шалгасан тест гарах эрсдэлтэй. Иймд AI-ийн тестийг pass/fail эсвэл Line Coverage-аар бус mutation score-оор шалгаж, амьд мутант бүрийг ангилах хэрэгтэй. Equivalent мутантыг болгоомжтой ялгах ёстой, учир нь ихэнх амьд мутант нь үнэндээ тест дутуу байдаг.
